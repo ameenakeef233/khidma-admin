@@ -9,8 +9,8 @@
             <tr>
                 <th class="p-3">Driver</th>
                 <th class="p-3">Destination</th>
-                <th class="p-3">Passengers</th>
-                <th class="p-3">Price</th>
+                <th class="p-3">Seats available</th>
+                <th class="p-3">Price per seat</th>
                 <th class="p-3">Status</th>
                 <th class="p-3"></th>
             </tr>
@@ -20,19 +20,19 @@
             @foreach($rides as $ride)
             <tr class="border-t">
                 <td class="p-3">
-                    {{ $ride->driver->profile->name ?? '-' }}
+                    {{ $ride->driver->name ?? '-' }}
                 </td>
 
                 <td class="p-3">
-                    {{ $ride->destination ?? '-' }}
+                    {{ $ride->destination_name ?? '-' }}
                 </td>
 
                 <td class="p-3">
-                    {{ $ride->passengers ?? 0 }}
+                    {{ $ride->seats_remaining }} / {{ $ride->total_seats }}
                 </td>
 
                 <td class="p-3">
-                    RM {{ number_format($ride->price ?? 0, 2) }}
+                    RM {{ number_format($ride->price_per_seat ?? 0, 2) }}
                 </td>
 
                 <td class="p-3">

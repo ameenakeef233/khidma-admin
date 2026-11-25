@@ -30,4 +30,24 @@
         </div>
     </div>
 </div>
+<div class="bg-white rounded shadow overflow-x-auto mt-6 p-6">
+    <h2 class="text-lg font-semibold mb-4">Passengers</h2>
+    <table class="w-full text-sm text-left">
+        <thead><tr><th>Booking ID</th><th>Passenger</th><th>Seats</th><th>Booking status</th><th>Journey status</th><th>Payment status</th></tr></thead>
+        <tbody>
+        @forelse($carpoolRide->bookings as $booking)
+            <tr class="border-t">
+                <td class="py-3">{{ $booking->id }}</td>
+                <td>{{ $booking->rider?->name ?? $booking->rider_id }}</td>
+                <td>{{ $booking->seats_requested }}</td>
+                <td>{{ $booking->status }}</td>
+                <td>{{ str_replace('_', ' ', $booking->status === 'accepted' && in_array($carpoolRide->status, ['in_progress', 'completed', 'cancelled'], true) ? $carpoolRide->status : $booking->status) }}</td>
+                <td>{{ $booking->payment_status }}</td>
+            </tr>
+        @empty
+            <tr><td colspan="6" class="py-3 text-gray-500">No passenger bookings.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
 @endsection

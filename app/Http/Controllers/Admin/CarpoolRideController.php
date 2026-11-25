@@ -9,7 +9,7 @@ class CarpoolRideController extends Controller
 {
     public function index()
     {
-        $rides = CarpoolRide::orderBy('created_at', 'desc')
+        $rides = CarpoolRide::with('driver')->orderBy('created_at', 'desc')
             ->paginate(20);
 
         return view('admin.carpool-rides.index', compact('rides'));
@@ -17,6 +17,8 @@ class CarpoolRideController extends Controller
 
     public function show(CarpoolRide $carpoolRide)
     {
+        $carpoolRide->load('bookings.rider');
+
         return view('admin.carpool-rides.show', compact('carpoolRide'));
     }
 

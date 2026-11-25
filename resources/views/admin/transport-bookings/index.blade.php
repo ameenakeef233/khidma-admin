@@ -20,19 +20,19 @@
             @foreach($bookings as $booking)
             <tr class="border-t">
                 <td class="p-3">
-                    {{ $booking->user->name ?? '-' }}
+                    {{ $booking->rider->name ?? '-' }}
                 </td>
 
                 <td class="p-3">
-                    {{ $booking->driver->profile->name ?? '-' }}
+                    {{ $booking->driver->name ?? '-' }}
                 </td>
 
                 <td class="p-3">
-                    {{ $booking->pickup_location ?? '-' }}
+                    {{ $booking->pickup_name ?? '-' }}
                 </td>
 
                 <td class="p-3">
-                    {{ $booking->destination ?? '-' }}
+                    {{ $booking->destination_name ?? '-' }}
                 </td>
 
                 <td class="p-3">
