@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\MarketplaceListing;
 use App\Models\Profile;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
 
 class MarketplaceListingController extends Controller
 {
@@ -36,7 +38,7 @@ class MarketplaceListingController extends Controller
             'image_url' => 'nullable|url|max:2048',
             'status' => 'required|in:available,sold',
             'category' => 'nullable|string|max:255',
-            'deal_method' => 'required|in:meetup,delivery',
+            'deal_method' => 'required|in:meetup,delivery,cod',
             'cod_fee' => 'nullable|numeric|min:0',
             'meetup_info' => 'nullable|string',
             'pickup_name' => 'nullable|string|max:255',
@@ -44,9 +46,9 @@ class MarketplaceListingController extends Controller
             'pickup_lng' => 'nullable|numeric|between:-180,180',
         ]);
 
-$listing = new MarketplaceListing();
-$listing->id = (string) Str::uuid();
-$listing->fill($validated);
+        $listing = new MarketplaceListing();
+        $listing->id = (string) Str::uuid();
+        $listing->fill($validated);
         $listing->save();
     
         return redirect()
@@ -80,7 +82,7 @@ $listing->fill($validated);
             'image_url' => 'nullable|url|max:2048',
             'status' => 'required|in:available,sold',
             'category' => 'nullable|string|max:255',
-            'deal_method' => 'required|in:meetup,delivery',
+            'deal_method' => 'required|in:meetup,delivery,cod',
             'cod_fee' => 'nullable|numeric|min:0',
             'meetup_info' => 'nullable|string',
             'pickup_name' => 'nullable|string|max:255',
@@ -98,7 +100,19 @@ $listing->fill($validated);
 
     public function destroy(MarketplaceListing $marketplaceListing)
     {
-        $marketplaceListing->delete();
+        try {
+            $marketplaceListing->delete();
+        } catch (QueryException $error) {
+            $foreignKeyViolation = $error->getCode() === '23503'
+                || ($error->getCode() === '23000'
+                    && str_contains($error->getMessage(), 'FOREIGN KEY constraint failed'));
+            if (! $foreignKeyViolation) {
+                throw $error;
+            }
+
+            return redirect()->route('marketplace-listings.show', $marketplaceListing)
+                ->withErrors(['listing' => 'This listing has order history and cannot be deleted. Mark it as sold instead.']);
+        }
 
         return redirect()
             ->route('marketplace-listings.index')

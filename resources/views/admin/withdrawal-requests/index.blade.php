@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('content')
+@error('withdrawal')
+    <div role="alert" class="mb-4 p-4 bg-red-100 text-red-800 rounded">{{ $message }}</div>
+@enderror
 <h1 class="text-2xl font-bold mb-6">Withdrawal Requests</h1>
 
 <div class="bg-white rounded shadow overflow-hidden">

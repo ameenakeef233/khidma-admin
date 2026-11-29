@@ -75,7 +75,7 @@
         <label class="block text-sm font-medium mb-1">Deal Method *</label>
         <select name="deal_method" required
             class="w-full border rounded-lg px-3 py-2">
-            @foreach(['meetup' => 'Meetup', 'delivery' => 'Delivery'] as $value => $label)
+            @foreach(['meetup' => 'Meetup', 'delivery' => 'Delivery', 'cod' => 'Cash on Delivery'] as $value => $label)
                 <option value="{{ $value }}"
                     @selected(old('deal_method', $listing?->deal_method ?? 'meetup') == $value)>
                     {{ $label }}

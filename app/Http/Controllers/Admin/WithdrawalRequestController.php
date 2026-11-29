@@ -23,13 +23,24 @@ class WithdrawalRequestController extends Controller
 
     public function process(WithdrawalRequest $withdrawalRequest)
     {
-        $withdrawalRequest->update(['status' => 'processed', 'processed_at' => now()]);
+        $updated = WithdrawalRequest::whereKey($withdrawalRequest->getKey())
+            ->where('status', 'pending')
+            ->update(['status' => 'processed', 'processed_at' => now()]);
+        if ($updated !== 1) {
+            return redirect()->route('withdrawal-requests.index')
+                ->withErrors(['withdrawal' => 'This withdrawal has already been resolved. Refresh the list.']);
+        }
         return redirect()->route('withdrawal-requests.index')->with('success', 'Withdrawal diproses.');
     }
 
     public function reject(WithdrawalRequest $withdrawalRequest)
     {
-        $withdrawalRequest->update(['status' => 'rejected']);
+        $updated = WithdrawalRequest::whereKey($withdrawalRequest->getKey())
+            ->where('status', 'pending')->update(['status' => 'rejected']);
+        if ($updated !== 1) {
+            return redirect()->route('withdrawal-requests.index')
+                ->withErrors(['withdrawal' => 'This withdrawal has already been resolved. Refresh the list.']);
+        }
         return redirect()->route('withdrawal-requests.index')->with('success', 'Withdrawal ditolak.');
     }
 }

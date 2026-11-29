@@ -3,6 +3,10 @@
 
 @section('content')
 
+@error('listing')
+    <div role="alert" class="mb-4 p-4 bg-red-100 text-red-800 rounded">{{ $message }}</div>
+@enderror
+
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
 
     <div>
