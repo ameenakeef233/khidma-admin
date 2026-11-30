@@ -32,7 +32,7 @@
                 </td>
 
                 <td class="p-3">
-                    RM {{ number_format($order->total ?? 0, 2) }}
+                    RM {{ number_format($order->amount ?? 0, 2) }}
                 </td>
 
                 <td class="p-3">

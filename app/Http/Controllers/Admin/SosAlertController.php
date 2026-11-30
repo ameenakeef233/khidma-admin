@@ -23,7 +23,8 @@ class SosAlertController extends Controller
 
     public function resolve(SosAlert $sosAlert)
     {
-        $sosAlert->update(['resolved' => true, 'resolved_at' => now()]);
+        SosAlert::whereKey($sosAlert->getKey())->where('resolved', false)
+            ->update(['resolved' => true, 'resolved_at' => now()]);
         return redirect()->route('sos-alerts.index')->with('success', 'SOS ditandakan selesai.');
     }
 }

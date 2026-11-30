@@ -19,28 +19,33 @@
             @foreach($alerts as $alert)
             <tr class="border-t">
                 <td class="p-3">
-                    {{ $alert->profile->name ?? '-' }}
+                    {{ $alert->user->name ?? '-' }}
                 </td>
 
                 <td class="p-3">
-                    {{ $alert->location ?? '-' }}
+                    @if($alert->lat !== null && $alert->lng !== null)
+                        {{ $alert->lat }}, {{ $alert->lng }}
+                    @else
+                        -
+                    @endif
                 </td>
 
                 <td class="p-3">
-                    {{ $alert->message ?? '-' }}
+                    {{ str_replace('_', ' ', $alert->reference_type) }} · {{ $alert->reference_id }}
                 </td>
 
                 <td class="p-3">
                     <span class="px-2 py-1 rounded text-xs
-                        {{ $alert->status == 'pending'
+                        {{ ! $alert->resolved
                             ? 'bg-orange-100 text-orange-700'
                             : 'bg-green-100 text-green-700' }}">
-                        {{ $alert->status }}
+                        {{ $alert->resolved ? 'resolved' : 'pending' }}
                     </span>
                 </td>
 
                 <td class="p-3 flex gap-2">
-                    @if($alert->status == 'pending')
+                    <a href="{{ route('sos-alerts.show', $alert) }}" class="text-blue-600">View</a>
+                    @if(! $alert->resolved)
                         <form method="POST"
                               action="{{ route('sos-alerts.resolve', $alert) }}">
                             @csrf

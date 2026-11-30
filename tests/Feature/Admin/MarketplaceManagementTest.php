@@ -39,6 +39,11 @@ class MarketplaceManagementTest extends TestCase
         Schema::create('marketplace_orders', function (Blueprint $t) {
             $t->uuid('id')->primary();
             $t->uuid('listing_id');
+            $t->uuid('buyer_id')->nullable();
+            $t->uuid('seller_id')->nullable();
+            $t->decimal('amount')->nullable();
+            $t->string('status')->nullable();
+            $t->timestamp('created_at')->nullable();
             $t->foreign('listing_id')->references('id')->on('marketplace_listings')->restrictOnDelete();
         });
         DB::table('profiles')->insert(['id' => self::SELLER, 'name' => 'QA Seller']);
@@ -85,5 +90,21 @@ class MarketplaceManagementTest extends TestCase
         DB::table('marketplace_listings')->insert(['id' => self::LISTING, 'created_at' => now()] + $this->listing());
         $this->delete('/marketplace-listings/'.self::LISTING)->assertRedirect('/marketplace-listings');
         $this->assertDatabaseMissing('marketplace_listings', ['id' => self::LISTING]);
+    }
+
+    public function test_order_index_uses_hosted_buyer_listing_seller_and_amount(): void
+    {
+        $buyer = '10000000-0000-4000-8000-000000000003';
+        DB::table('profiles')->insert(['id' => $buyer, 'name' => 'QA Buyer']);
+        DB::table('marketplace_listings')->insert(['id' => self::LISTING, 'created_at' => now()] + $this->listing());
+        DB::table('marketplace_orders')->insert([
+            'id' => 'qa-order', 'listing_id' => self::LISTING,
+            'buyer_id' => $buyer, 'seller_id' => self::SELLER,
+            'amount' => 25, 'status' => 'pending', 'created_at' => now(),
+        ]);
+
+        $this->get('/marketplace-orders')->assertOk()
+            ->assertSee('QA Buyer')->assertSee('QA listing')
+            ->assertSee('QA Seller')->assertSee('RM 25.00');
     }
 }
