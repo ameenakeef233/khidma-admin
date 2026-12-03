@@ -36,5 +36,29 @@
             @yield('content')
         </main>
     </div>
+<script>
+    async function copyAdminIdentifier(button) {
+        const id = button.dataset.fullId;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(id);
+            } else {
+                const input = document.createElement('textarea');
+                input.value = id;
+                input.style.position = 'fixed';
+                input.style.opacity = '0';
+                document.body.appendChild(input);
+                input.select();
+                const copied = document.execCommand('copy');
+                input.remove();
+                if (!copied) throw new Error('Copy failed');
+            }
+            button.title = 'Copied';
+            button.setAttribute('aria-label', 'Copied full ID');
+        } catch (_) {
+            button.title = 'Copy failed';
+        }
+    }
+</script>
 </body>
 </html>

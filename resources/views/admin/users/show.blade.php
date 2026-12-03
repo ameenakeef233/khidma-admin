@@ -2,6 +2,7 @@
 @section('content')
 <h1 class="text-2xl font-bold mb-6">User: {{ $user->name }}</h1>
 <div class="bg-white p-6 rounded shadow max-w-lg">
+<p class="mb-4"><strong>ID:</strong> <x-admin-identifier :value="$user->id" /></p>
 <p class="mb-4"><strong>Email:</strong> {{ $user->email }}</p>
 <form method="POST" action="{{ route('users.update', $user) }}">
 @csrf

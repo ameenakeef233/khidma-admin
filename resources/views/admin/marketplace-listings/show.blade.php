@@ -62,7 +62,7 @@
                 </div>
 
                 <div class="text-sm font-medium break-words">
-                    {{ $value ?? '-' }}
+                    <x-admin-identifier :value="$value" :field="$key" />
                 </div>
 
             </div>

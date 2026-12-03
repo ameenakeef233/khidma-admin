@@ -22,7 +22,7 @@
                         @if(is_null($value))
                             -
                         @else
-                            {{ $value }}
+                            <x-admin-identifier :value="$value" :field="$key" />
                         @endif
                     </div>
                 </div>

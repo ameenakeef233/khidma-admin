@@ -31,7 +31,7 @@
                 </td>
 
                 <td class="p-3">
-                    {{ str_replace('_', ' ', $alert->reference_type) }} · {{ $alert->reference_id }}
+                    {{ str_replace('_', ' ', $alert->reference_type) }} · <x-admin-identifier :value="$alert->reference_id" field="reference_id" />
                 </td>
 
                 <td class="p-3">

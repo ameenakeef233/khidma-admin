@@ -1,0 +1,7 @@
+# Admin UUID presentation — 2026-12-03
+
+The admin detail templates already render model attributes including UUID primary and foreign keys. A shared `x-admin-identifier` Blade component now shortens values only when the field is `id` or ends in `_id` and the value matches a UUID. The full value remains in the tooltip, accessible label, and Copy ID button data. Numeric identifiers and transaction references retain their original display. Routes, forms, models, relationships, records, and schema are unchanged.
+
+Applied to User detail; Driver Application, Transport Booking, Carpool Ride and passenger booking, Delivery Request, Marketplace Listing and Order, Withdrawal Request, and SOS detail views; and the SOS reference shown in its index. Existing record links still use the original model keys. The layout includes clipboard support with a fallback when the Clipboard API is unavailable.
+
+`IdentifierPresentationTest`: 2 passed / 8 assertions. Full Laravel suite: 53 passed / 434 assertions (`/private/tmp/khidma-ui-final-admin.log`). After the user restored the expired admin session, the actual browser showed shortened UUIDs on a Transport Booking detail. Accessible labels and tooltip retained the full value. Copy ID placed the complete 36-character ID on the clipboard, confirmed by pasting into the address field without navigation. The detail URL and back navigation still used the original UUID. No hosted data was changed.

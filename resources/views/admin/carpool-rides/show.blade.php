@@ -22,7 +22,7 @@
                         @if(is_null($value))
                             -
                         @else
-                            {{ $value }}
+                            <x-admin-identifier :value="$value" :field="$key" />
                         @endif
                     </div>
                 </div>
@@ -37,7 +37,7 @@
         <tbody>
         @forelse($carpoolRide->bookings as $booking)
             <tr class="border-t">
-                <td class="py-3">{{ $booking->id }}</td>
+                <td class="py-3"><x-admin-identifier :value="$booking->id" /></td>
                 <td>{{ $booking->rider?->name ?? $booking->rider_id }}</td>
                 <td>{{ $booking->seats_requested }}</td>
                 <td>{{ $booking->status }}</td>
