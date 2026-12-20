@@ -47,3 +47,12 @@ Thumbs.db
 
 # macOS
 .DS_Store
+
+# Local account/tool credentials and database exports
+/.mcp.json
+*.dump
+*.p8
+*service-account*.json
+*credentials*.json
+__pycache__/
+*.py[cod]
