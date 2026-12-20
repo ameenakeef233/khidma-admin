@@ -19,7 +19,7 @@ return [
     ],
 
     'resend' => [
-        'key' => env('re_EtrFcFBc_MvvRf1xrbPBLzQ9yCJrvFE26'),
+        'key' => env('RESEND_API_KEY'),
     ],
 
     'ses' => [

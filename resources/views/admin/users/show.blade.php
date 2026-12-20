@@ -1,6 +1,8 @@
 @extends('layouts.admin')
 @section('content')
 <h1 class="text-2xl font-bold mb-6">User: {{ $user->name }}</h1>
+@error('circle')<p class="mb-4 p-4 bg-red-100 text-red-800 rounded">{{ $message }}</p>@enderror
+<a class="inline-block mb-4 text-blue-700 underline" href="{{ route('driver-earnings.show',$user->id) }}">Earnings & withdrawal statement</a>
 <div class="bg-white p-6 rounded shadow max-w-lg">
 <p class="mb-4"><strong>ID:</strong> <x-admin-identifier :value="$user->id" /></p>
 <p class="mb-4"><strong>Email:</strong> {{ $user->email }}</p>

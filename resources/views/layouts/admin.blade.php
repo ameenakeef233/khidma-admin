@@ -13,6 +13,7 @@
             <nav class="p-4 space-y-1 text-sm">
                 <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded hover:bg-gray-800">Dashboard</a>
                 <a href="{{ route('users.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800">Users</a>
+                <a href="{{ route('community-reports.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800">Community Reports</a>
                 <a href="{{ route('driver-applications.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800">Driver Applications</a>
                 <a href="{{ route('sos-alerts.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800">SOS Alerts</a>
                 <a href="{{ route('transport-bookings.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800">Transport Bookings</a>
