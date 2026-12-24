@@ -9,7 +9,7 @@
         <span aria-label="ID {{ $text }}">{{ substr($text, 0, 8) }}…{{ substr($text, -4) }}</span>
         <button type="button" class="text-gray-500 hover:text-blue-600 focus-visible:outline focus-visible:outline-2 rounded"
             data-full-id="{{ $text }}" aria-label="Copy full ID {{ $text }}" title="Copy full ID"
-            onclick="copyAdminIdentifier(this)">⧉</button>
+            onclick="copyAdminIdentifier(this, event)">⧉</button>
     </span>
 @else
     {{ $value ?? '-' }}

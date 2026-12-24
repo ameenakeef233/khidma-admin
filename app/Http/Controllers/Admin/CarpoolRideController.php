@@ -2,32 +2,35 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\AdminActions;
+use App\AdminRecords;
 use App\Http\Controllers\Controller;
 use App\Models\CarpoolRide;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class CarpoolRideController extends Controller
 {
-    public function index()
+    public function index(Request $request, AdminRecords $records): View
     {
-        $rides = CarpoolRide::with('driver')->orderBy('created_at', 'desc')
-            ->paginate(20);
-
-        return view('admin.carpool-rides.index', compact('rides'));
+        return $records->index($request, 'carpool-rides');
     }
 
-    public function show(CarpoolRide $carpoolRide)
+    public function show(CarpoolRide $carpoolRide, AdminRecords $records): View
     {
-        $carpoolRide->load('bookings.rider');
-
-        return view('admin.carpool-rides.show', compact('carpoolRide'));
+        return $records->show($carpoolRide, 'carpool-rides');
     }
 
-    public function destroy(CarpoolRide $carpoolRide)
+    public function cancel(Request $request, CarpoolRide $carpoolRide, AdminActions $actions): RedirectResponse
     {
-        $carpoolRide->delete();
+        $actions->cancel($request, 'carpool-rides', $carpoolRide);
 
-        return redirect()
-            ->route('carpool-rides.index')
-            ->with('success', 'Rekod dipadam.');
+        return redirect()->route('carpool-rides.show', $carpoolRide)->with('success', 'Cancelled. The record and its history have been preserved.');
+    }
+
+    public function destroy(Request $request, CarpoolRide $carpoolRide, AdminActions $actions): RedirectResponse
+    {
+        return redirect()->route('carpool-rides.show', $carpoolRide)->withErrors(['record' => 'Use Cancel with a reason for eligible requests. Service and payment history cannot be deleted.']);
     }
 }

@@ -1,25 +1,36 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
+use App\AdminActions;
+use App\AdminRecords;
 use App\Http\Controllers\Controller;
 use App\Models\TransportBooking;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class TransportBookingController extends Controller
 {
-    public function index()
+    public function index(Request $request, AdminRecords $records): View
     {
-        $bookings = TransportBooking::with(['rider', 'driver'])->orderBy('created_at', 'desc')->paginate(20);
-        return view('admin.transport-bookings.index', compact('bookings'));
+        return $records->index($request, 'transport-bookings');
     }
 
-    public function show(TransportBooking $transportBooking)
+    public function show(TransportBooking $transportBooking, AdminRecords $records): View
     {
-        return view('admin.transport-bookings.show', compact('transportBooking'));
+        return $records->show($transportBooking, 'transport-bookings');
     }
 
-    public function destroy(TransportBooking $transportBooking)
+    public function cancel(Request $request, TransportBooking $transportBooking, AdminActions $actions): RedirectResponse
     {
-        $transportBooking->delete();
-        return redirect()->route('transport-bookings.index')->with('success', 'Rekod dipadam.');
+        $actions->cancel($request, 'transport-bookings', $transportBooking);
+
+        return redirect()->route('transport-bookings.show', $transportBooking)->with('success', 'Cancelled. The record and its history have been preserved.');
+    }
+
+    public function destroy(Request $request, TransportBooking $transportBooking, AdminActions $actions): RedirectResponse
+    {
+        return redirect()->route('transport-bookings.show', $transportBooking)->withErrors(['record' => 'Use Cancel with a reason for eligible requests. Service and payment history cannot be deleted.']);
     }
 }

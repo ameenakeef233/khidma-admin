@@ -1,33 +1,9 @@
 @extends('layouts.admin')
+@section('title','People')
 @section('content')
-<h1 class="text-2xl font-bold mb-6">Users</h1>
-<form method="GET" class="mb-4 flex gap-2">
-    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama/email" class="border rounded px-3 py-2 text-sm">
-    <select name="role" class="border rounded px-3 py-2 text-sm">
-        <option value="">Semua Role</option>
-        <option value="1" @selected(request('role')=='1')>User</option>
-        <option value="2" @selected(request('role')=='2')>Driver</option>
-        <option value="3" @selected(request('role')=='3')>Admin</option>
-    </select>
-    <button class="bg-gray-800 text-white px-4 py-2 rounded text-sm">Filter</button>
-</form>
-<div class="bg-white rounded shadow overflow-hidden">
-<table class="w-full text-sm">
-<thead class="bg-gray-50 text-left">
-<tr><th class="p-3">Name</th><th class="p-3">Email</th><th class="p-3">Role</th><th class="p-3">Active</th><th class="p-3"></th></tr>
-</thead>
-<tbody>
-@foreach($users as $user)
-<tr class="border-t">
-<td class="p-3">{{ $user->name }}</td>
-<td class="p-3">{{ $user->email }}</td>
-<td class="p-3">{{ ['1'=>'User','2'=>'Driver','3'=>'Admin'][$user->role] ?? $user->role }}</td>
-<td class="p-3">{{ $user->is_active ? 'Yes' : 'No' }}</td>
-<td class="p-3"><a href="{{ route('users.show', $user) }}" class="text-blue-600">View</a></td>
-</tr>
-@endforeach
-</tbody>
-</table>
-</div>
-<div class="mt-4">{{ $users->links() }}</div>
+<div class="admin-heading"><div><p class="admin-eyebrow">Campus accounts</p><h1>People</h1><p class="admin-description">Manage mobile profiles and driver access. Console access is managed separately.</p></div></div>
+<form method="GET" class="admin-filters"><label class="admin-search">Search<input name="search" value="{{ request('search') }}" placeholder="Name, email or reference"></label><label>Role<select name="role"><option value="">All roles</option>@foreach([1=>'Student',2=>'Driver',3=>'Staff profile'] as $value=>$label)<option value="{{ $value }}" @selected((string)request('role')===(string)$value)>{{ $label }}</option>@endforeach</select></label><label>Driver availability<select name="availability"><option value="">Any</option><option value="available" @selected(request('availability')==='available')>Available for jobs</option><option value="offline" @selected(request('availability')==='offline')>Offline</option></select></label><button class="admin-button">Apply filters</button><a class="admin-button secondary" href="{{ route('users.index') }}">Reset</a></form>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Person</th><th>Email</th><th>Role</th><th>Driver availability</th><th></th></tr></thead><tbody>
+@forelse($users as $user)<tr><td><strong>{{ $user->name }}</strong><div class="admin-reference"><x-admin-identifier :value="$user->id" /></div></td><td>{{ $user->email }}</td><td>{{ [1=>'Student',2=>'Driver',3=>'Staff profile'][$user->role] ?? 'Unknown' }}</td><td>{{ (int)$user->role === 2 ? ($user->is_active ? 'Available for jobs' : 'Offline') : 'Not a driver' }}</td><td><a class="admin-row-link" href="{{ route('users.show',$user) }}">View profile ↗</a></td></tr>@empty<tr><td colspan="5"><div class="admin-empty"><h2>No matching people</h2><p>Try another name or clear the filters.</p></div></td></tr>@endforelse
+</tbody></table></div><div class="admin-pagination">{{ $users->links() }}</div>
 @endsection

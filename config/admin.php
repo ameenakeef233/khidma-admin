@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'timezone' => 'Asia/Kuala_Lumpur',
     // Only owner-verified, existing Laravel users IDs. Never mobile profile IDs
     // or editable email addresses. Empty configuration denies all admin access.
     'user_ids' => array_values(array_filter(

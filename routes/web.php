@@ -37,6 +37,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('sos-alerts', SosAlertController::class)->only(['index', 'show']);
         Route::post('sos-alerts/{sosAlert}/resolve', [SosAlertController::class, 'resolve'])->name('sos-alerts.resolve');
 
+        Route::post('transport-bookings/{transportBooking}/cancel', [TransportBookingController::class, 'cancel'])->name('transport-bookings.cancel');
+        Route::post('carpool-rides/{carpoolRide}/cancel', [CarpoolRideController::class, 'cancel'])->name('carpool-rides.cancel');
+        Route::post('delivery-requests/{deliveryRequest}/cancel', [DeliveryRequestController::class, 'cancel'])->name('delivery-requests.cancel');
+        Route::post('marketplace-orders/{marketplaceOrder}/cancel', [MarketplaceOrderController::class, 'cancel'])->name('marketplace-orders.cancel');
+        Route::post('community-reports/{report}/review', [CommunityReportController::class, 'review'])->name('community-reports.review');
         Route::resource('transport-bookings', TransportBookingController::class)->only(['index', 'show', 'destroy']);
         Route::resource('carpool-rides', CarpoolRideController::class)->only(['index', 'show', 'destroy']);
         Route::resource('delivery-requests', DeliveryRequestController::class)->only(['index', 'show', 'destroy']);

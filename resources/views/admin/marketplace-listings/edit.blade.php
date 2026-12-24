@@ -1,46 +1,10 @@
-
 @extends('layouts.admin')
-
+@section('title','Edit listing')
 @section('content')
-
-<div class="mb-6">
-    <a href="{{ route('marketplace-listings.show', $marketplaceListing) }}"
-       class="text-sm text-gray-500 hover:text-gray-900">
-        ← Back to Listing
-    </a>
-
-    <h1 class="text-2xl font-bold mt-3">Edit Marketplace Listing</h1>
-    <p class="text-sm text-gray-500 mt-1">
-        Update the product information.
-    </p>
-</div>
-
-<div class="bg-white rounded-lg shadow p-6">
-
-    <form method="POST"
-        action="{{ route('marketplace-listings.update', $marketplaceListing) }}">
-
-        @csrf
-        @method('PUT')
-
-        @include('admin.marketplace-listings._form', [
-            'listing' => $marketplaceListing
-        ])
-
-        <div class="flex justify-end gap-3 mt-6 pt-5 border-t">
-            <a href="{{ route('marketplace-listings.show', $marketplaceListing) }}"
-               class="px-5 py-2 rounded-lg border hover:bg-gray-50">
-                Cancel
-            </a>
-
-            <button type="submit"
-                class="px-5 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">
-                Save Changes
-            </button>
-        </div>
-
-    </form>
-
-</div>
-
+<a class="admin-back" href="{{ route('marketplace-listings.show',$marketplaceListing) }}">← Listing details</a><div class="admin-heading"><div><p class="admin-eyebrow">Marketplace</p><h1>Edit listing</h1><p class="admin-description">Existing purchases keep their original seller, price and delivery agreement.</p></div></div>
+@if($marketplaceListing->deal_method === 'cod')<div class="admin-flash error">This item uses an older delivery method. Select Meetup or Delivery and complete its condition and location to update its details.</div>@endif
+<form method="POST" action="{{ route('marketplace-listings.update',$marketplaceListing) }}" class="admin-panel">@csrf @method('PUT')
+<input type="hidden" name="expected_status" value="{{ $marketplaceListing->status }}">
+@include('admin.marketplace-listings._form',['listing'=>$marketplaceListing])
+<div class="flex gap-3 mt-6"><button class="admin-button">Save changes</button><a class="admin-button secondary" href="{{ route('marketplace-listings.show',$marketplaceListing) }}">Cancel</a></div></form>
 @endsection

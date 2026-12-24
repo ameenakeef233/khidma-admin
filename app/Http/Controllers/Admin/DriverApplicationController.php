@@ -1,50 +1,59 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
+use App\AdminActions;
+use App\AdminRecords;
 use App\Http\Controllers\Controller;
 use App\Models\DriverApplication;
 use App\Models\Profile;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class DriverApplicationController extends Controller
 {
-    public function index()
+    public function index(Request $request, AdminRecords $records): View
     {
-        $applications = DriverApplication::with('profile')
-            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
-        return view('admin.driver-applications.index', compact('applications'));
+        return $records->index($request, 'driver-applications');
     }
 
-    public function show(DriverApplication $driverApplication)
+    public function show(DriverApplication $driverApplication, AdminRecords $records): View
     {
-        $driverApplication->load('profile');
-        return view('admin.driver-applications.show', compact('driverApplication'));
+        return $records->show($driverApplication, 'driver-applications');
     }
 
-    public function approve(DriverApplication $driverApplication)
+    public function approve(Request $request, DriverApplication $driverApplication): RedirectResponse
     {
-        $driverApplication->update(['status' => 'approved']);
-        $profile = Profile::where('id', $driverApplication->user_id)->first();
-        if ($profile) {
-            $profile->update(['role' => 2]);
-            if (config('services.resend.key')) {
-                Http::withToken(config('services.resend.key'))
-                    ->post('https://api.resend.com/emails', [
-                        'from' => 'Khidma <onboarding@resend.dev>',
-                        'to' => [$profile->email],
-                        'subject' => 'Khidma — Permohonan Driver Diluluskan!',
-                        'html' => '<h2>Tahniah!</h2><p>Permohonan anda diluluskan. Boleh mula terima tempahan.</p>',
-                    ]);
+        $this->review($request, $driverApplication, 'approved');
+
+        return redirect()->route('driver-applications.show', $driverApplication)->with('success', 'Driver application approved. The account can switch to Job mode in the app.');
+    }
+
+    public function reject(Request $request, DriverApplication $driverApplication): RedirectResponse
+    {
+        $this->review($request, $driverApplication, 'rejected');
+
+        return redirect()->route('driver-applications.show', $driverApplication)->with('success', 'Driver application rejected. The applicant has been notified.');
+    }
+
+    private function review(Request $request, DriverApplication $application, string $status): void
+    {
+        $data = $request->validate(['reason' => [$status === 'rejected' ? 'required' : 'nullable', 'string', 'max:1000']]);
+        DB::transaction(function () use ($request, $application, $status, $data): void {
+            $profile = Profile::whereKey($application->user_id)->lockForUpdate()->first();
+            $locked = DriverApplication::whereKey($application->getKey())->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'pending' || ! $profile) {
+                throw ValidationException::withMessages(['application' => 'This application has already been reviewed or its account is unavailable. Refresh the application.']);
             }
-        }
-        return redirect()->route('driver-applications.index')->with('success', 'Application diluluskan.');
-    }
-
-    public function reject(DriverApplication $driverApplication)
-    {
-        $driverApplication->update(['status' => 'rejected']);
-        return redirect()->route('driver-applications.index')->with('success', 'Application ditolak.');
+            if ($status === 'approved') {
+                $profile->update(['role' => 2, 'is_active' => false]);
+            }
+            $locked->update(['status' => $status]);
+            AdminActions::record($request, 'driver-applications', (string) $locked->id, $status, ['status' => 'pending'], ['status' => $status], $data['reason'] ?? null);
+            AdminActions::notify([$profile->id], 'admin_driver_application_'.$status, 'Driver application '.$status, $data['reason'] ?? 'Your driver application has been approved. Open your profile to switch to Job mode.', 'profile', $profile->id);
+        }, 3);
     }
 }

@@ -1,31 +1,13 @@
 @extends('layouts.admin')
+@section('title','Campus profile')
 @section('content')
-<h1 class="text-2xl font-bold mb-6">User: {{ $user->name }}</h1>
-@error('circle')<p class="mb-4 p-4 bg-red-100 text-red-800 rounded">{{ $message }}</p>@enderror
-<a class="inline-block mb-4 text-blue-700 underline" href="{{ route('driver-earnings.show',$user->id) }}">Earnings & withdrawal statement</a>
-<div class="bg-white p-6 rounded shadow max-w-lg">
-<p class="mb-4"><strong>ID:</strong> <x-admin-identifier :value="$user->id" /></p>
-<p class="mb-4"><strong>Email:</strong> {{ $user->email }}</p>
-<form method="POST" action="{{ route('users.update', $user) }}">
-@csrf
-@method('PUT')
-<label class="block mb-2 text-sm font-medium">Role</label>
-<select name="role" class="border rounded px-3 py-2 w-full mb-4">
-<option value="1" @selected($user->role==1)>User</option>
-<option value="2" @selected($user->role==2)>Driver</option>
-<option value="3" @selected($user->role==3)>Admin</option>
-</select>
-<label class="inline-flex items-center mb-4">
-<input type="checkbox" name="is_active" value="1" @checked($user->is_active) class="mr-2"> Active (terima tempahan)
-</label>
-<div class="flex gap-2">
-<button class="bg-green-600 text-white px-4 py-2 rounded">Save</button>
-</div>
-</form>
-<form method="POST" action="{{ route('users.destroy', $user) }}" class="mt-4" onsubmit="return confirm('Padam user ini?')">
-@csrf
-@method('DELETE')
-<button class="bg-red-600 text-white px-4 py-2 rounded">Delete User</button>
-</form>
-</div>
+<a class="admin-back" href="{{ route('users.index') }}">← People</a><div class="admin-heading"><div><p class="admin-eyebrow">Campus profile</p><h1>{{ $user->name }}</h1><p class="admin-description">{{ $user->email }}</p><div class="mt-3"><x-admin-identifier :value="$user->id" /></div></div><a class="admin-button secondary" href="{{ route('driver-earnings.show',$user->id) }}">Earnings & withdrawal statement ↗</a></div>
+<form method="POST" action="{{ route('users.update',$user) }}" class="admin-panel" data-confirm="Save this campus profile and access role? Console access will remain unchanged.">@csrf @method('PUT')
+<input type="hidden" name="expected_role" value="{{ $user->role }}"><h2>Profile & access</h2><div class="admin-detail-grid"><label>Name<input name="name" maxlength="100" required value="{{ old('name',$user->name) }}"></label><label>Campus role<select name="role">@foreach([1=>'Student',2=>'Approved driver',3=>'Staff profile'] as $value=>$label)<option value="{{ $value }}" @selected((int)old('role',$user->role)===$value)>{{ $label }}</option>@endforeach</select></label></div>
+<p class="admin-note my-4">Email and sign-in credentials are managed through the app and Supabase Auth. Only grant driver access after reviewing the driver's application.</p>
+@if((int)$user->role===2)<p class="admin-description">Driver availability: <strong>{{ $user->is_active ? 'Available for jobs' : 'Offline' }}</strong></p>@if($user->is_active)<label class="flex items-center gap-3"><input type="checkbox" name="set_offline" value="1">Take this driver offline</label>@else<p class="admin-note my-4">Drivers go online from the app with their own location.</p>@endif @endif
+<button class="admin-button mt-4">Save profile</button></form>
+<section class="admin-panel"><h2>Find this person's activity</h2><div class="flex flex-wrap gap-3">@foreach(['transport-bookings.index'=>'Private rides','delivery-requests.index'=>'Delivery','carpool-rides.index'=>'Carpool','marketplace-orders.index'=>'Orders','marketplace-listings.index'=>'Listings'] as $route=>$label)<a class="admin-button secondary" href="{{ route($route,['person'=>$user->id]) }}">{{ $label }} ↗</a>@endforeach</div></section>
+<section class="admin-panel"><h2>Remove unused campus profile</h2><p class="admin-description mb-5">Only unused profiles can be removed. Existing service, chat, payment and ownership records are retained. Sign-in identities remain separately managed through Supabase Auth.</p><form method="POST" action="{{ route('users.destroy',$user) }}" data-confirm="Permanently remove this unused campus profile? This does not delete its Supabase sign-in identity.">@csrf @method('DELETE')<button class="admin-button danger">Remove unused profile</button></form></section>
+@if($history->isNotEmpty())<section class="admin-panel"><h2>Admin activity</h2><ol class="admin-timeline">@foreach($history as $entry)<li><strong>{{ \App\AdminRecords::label($entry->action) }}</strong><span>{{ \Carbon\Carbon::parse($entry->created_at)->timezone(config('admin.timezone'))->format('d M Y, H:i') }} MYT · Admin {{ $entry->actor_id }}</span></li>@endforeach</ol></section>@endif
 @endsection

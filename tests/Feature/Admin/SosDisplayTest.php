@@ -53,12 +53,13 @@ class SosDisplayTest extends TestCase
         $id = '10000000-0000-4000-8000-000000000002';
         $this->get('/sos-alerts')->assertOk()->assertSee('QA User')
             ->assertSee('2.51, 102.863')->assertSee('transport booking')
-            ->assertSee('pending')->assertSee('/sos-alerts/'.$id);
-        $this->post('/sos-alerts/'.$id.'/resolve')->assertRedirect();
+            ->assertSee('open_sos')->assertSee('/sos-alerts/'.$id);
+        $this->get('/sos-alerts/'.$id)->assertOk()->assertSee('Open related booking')->assertSee('/transport-bookings/10000000-0000-4000-8000-000000000003');
+        $this->post('/sos-alerts/'.$id.'/resolve', ['reason' => 'Contacted passenger and confirmed safe.'])->assertRedirect();
         $first = DB::table('sos_alerts')->where('id', $id)->value('resolved_at');
         $this->assertNotNull($first);
         $this->travel(1)->hours();
-        $this->post('/sos-alerts/'.$id.'/resolve')->assertRedirect();
+        $this->post('/sos-alerts/'.$id.'/resolve', ['reason' => 'Repeated action'])->assertSessionHasErrors('alert');
         $this->assertSame($first, DB::table('sos_alerts')->where('id', $id)->value('resolved_at'));
         $this->get('/sos-alerts')->assertOk()->assertSee('resolved');
     }

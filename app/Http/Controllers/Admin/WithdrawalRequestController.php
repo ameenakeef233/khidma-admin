@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\AdminActions;
 use App\Http\Controllers\Controller;
 use App\Models\Profile;
 use App\Models\WithdrawalRequest;
@@ -17,12 +18,14 @@ class WithdrawalRequestController extends Controller
 {
     public function index(Request $request): View
     {
-        $validated = $request->validate(['status' => ['nullable', Rule::in(['pending', 'approved', 'processed', 'rejected', 'cancelled'])]]);
+        $validated = $request->validate(['status' => ['nullable', Rule::in(['pending', 'approved', 'processed', 'rejected', 'cancelled'])], 'search' => ['nullable', 'string', 'max:160']]);
         $status = $validated['status'] ?? null;
+        $term = trim($validated['search'] ?? '');
         $withdrawals = WithdrawalRequest::with('driver')
+            ->when($term, fn ($query) => $query->where(fn ($q) => $q->whereRaw('LOWER(CAST(id AS TEXT)) LIKE ?', ['%'.mb_strtolower($term).'%'])->orWhereHas('driver', fn ($person) => $person->whereLike('name', '%'.$term.'%'))))
             ->when($status, fn ($query) => $query->where('status', $status))
             ->orderByRaw("CASE WHEN status = 'pending' THEN 0 WHEN status = 'approved' THEN 1 ELSE 2 END")
-            ->orderByDesc('created_at')->paginate(20)->withQueryString();
+            ->orderByDesc('created_at')->orderByDesc('id')->paginate(20)->withQueryString();
         $totals = DB::table('withdrawal_requests')->selectRaw("COALESCE(SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END),0) as pending, COALESCE(SUM(CASE WHEN status = 'approved' THEN amount ELSE 0 END),0) as approved, COALESCE(SUM(CASE WHEN status = 'processed' THEN amount ELSE 0 END),0) as paid")->first();
 
         return view('admin.withdrawal-requests.index', compact('withdrawals', 'totals', 'status'));
@@ -40,8 +43,8 @@ class WithdrawalRequestController extends Controller
     {
         $summary = $this->driverSummary($profile->id);
         $entries = DB::table('earnings_ledger')->where('beneficiary_id', $profile->id)
-            ->orderByDesc('source_at')->orderBy('id')->paginate(30);
-        $withdrawals = WithdrawalRequest::where('driver_id', $profile->id)->orderByDesc('created_at')->get();
+            ->orderByDesc('source_at')->orderBy('id')->paginate(30, ['*'], 'earnings_page')->withQueryString();
+        $withdrawals = WithdrawalRequest::where('driver_id', $profile->id)->orderByDesc('created_at')->orderByDesc('id')->paginate(15, ['*'], 'withdrawals_page')->withQueryString();
 
         return view('admin.withdrawal-requests.earnings', compact('profile', 'summary', 'entries', 'withdrawals'));
     }
@@ -108,7 +111,9 @@ class WithdrawalRequestController extends Controller
                     throw ValidationException::withMessages(['withdrawal' => 'Reserved withdrawals exceed verified online funds. Resolve the pending requests before approval or payout.']);
                 }
             }
+            $before = ['status' => $locked->status];
             $locked->forceFill($changes + ['reviewed_by' => (string) $request->user()->getAuthIdentifier(), 'reviewed_at' => now()])->save();
+            AdminActions::record($request, 'withdrawal-requests', $locked->id, $changes['status'], $before, ['status' => $locked->status], $changes['review_note'] ?? null);
         }, 3);
     }
 

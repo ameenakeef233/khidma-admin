@@ -2,30 +2,35 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\AdminActions;
+use App\AdminRecords;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryRequest;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class DeliveryRequestController extends Controller
 {
-    public function index()
+    public function index(Request $request, AdminRecords $records): View
     {
-        $deliveries = DeliveryRequest::orderBy('created_at', 'desc')
-            ->paginate(20);
-
-        return view('admin.delivery-requests.index', compact('deliveries'));
+        return $records->index($request, 'delivery-requests');
     }
 
-    public function show(DeliveryRequest $deliveryRequest)
+    public function show(DeliveryRequest $deliveryRequest, AdminRecords $records): View
     {
-        return view('admin.delivery-requests.show', compact('deliveryRequest'));
+        return $records->show($deliveryRequest, 'delivery-requests');
     }
 
-    public function destroy(DeliveryRequest $deliveryRequest)
+    public function cancel(Request $request, DeliveryRequest $deliveryRequest, AdminActions $actions): RedirectResponse
     {
-        $deliveryRequest->delete();
+        $actions->cancel($request, 'delivery-requests', $deliveryRequest);
 
-        return redirect()
-            ->route('delivery-requests.index')
-            ->with('success', 'Rekod dipadam.');
+        return redirect()->route('delivery-requests.show', $deliveryRequest)->with('success', 'Cancelled. The record and its history have been preserved.');
+    }
+
+    public function destroy(Request $request, DeliveryRequest $deliveryRequest, AdminActions $actions): RedirectResponse
+    {
+        return redirect()->route('delivery-requests.show', $deliveryRequest)->withErrors(['record' => 'Use Cancel with a reason for eligible requests. Service and payment history cannot be deleted.']);
     }
 }

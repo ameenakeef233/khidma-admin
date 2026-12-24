@@ -21,6 +21,9 @@ class EnsureAdministrator
             403,
         );
 
-        return $next($request);
+        $response = $next($request);
+        $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
+
+        return $response;
     }
 }

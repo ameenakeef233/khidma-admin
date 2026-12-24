@@ -1,83 +1,9 @@
-
 @extends('layouts.admin')
-
+@section('title','Listing details')
 @section('content')
-
-@error('listing')
-    <div role="alert" class="mb-4 p-4 bg-red-100 text-red-800 rounded">{{ $message }}</div>
-@enderror
-
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-
-    <div>
-        <a href="{{ route('marketplace-listings.index') }}"
-           class="text-sm text-gray-500 hover:text-gray-900">
-            ← Back to Marketplace Listings
-        </a>
-
-        <h1 class="text-2xl font-bold mt-3">Marketplace Listing Details</h1>
-    </div>
-
-    <div class="flex gap-3">
-
-        <a href="{{ route('marketplace-listings.edit', $marketplaceListing) }}"
-           class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-            Edit Listing
-        </a>
-
-        <form method="POST"
-            action="{{ route('marketplace-listings.destroy', $marketplaceListing) }}"
-            onsubmit="return confirm('Are you sure you want to delete this listing?')">
-
-            @csrf
-            @method('DELETE')
-
-            <button type="submit"
-                class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
-                Delete
-            </button>
-        </form>
-
-    </div>
-</div>
-
-<div class="bg-white rounded-lg shadow p-6">
-
-    @if($marketplaceListing->image_url)
-        <div class="mb-6">
-            <img src="{{ $marketplaceListing->image_url }}"
-                 alt="{{ $marketplaceListing->name }}"
-                 class="w-48 h-48 object-cover rounded-lg border">
-        </div>
-    @endif
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-        @foreach($marketplaceListing->getAttributes() as $key => $value)
-
-            <div class="border rounded-lg p-4">
-
-                <div class="text-xs uppercase text-gray-500 mb-2">
-                    {{ str_replace('_', ' ', $key) }}
-                </div>
-
-                <div class="text-sm font-medium break-words">
-                    <x-admin-identifier :value="$value" :field="$key" />
-                </div>
-
-            </div>
-
-        @endforeach
-
-        <div class="border rounded-lg p-4">
-            <div class="text-xs uppercase text-gray-500 mb-2">Seller</div>
-            <div class="text-sm font-medium">
-                {{ $marketplaceListing->user->name ?? '-' }}
-            </div>
-        </div>
-
-    </div>
-
-</div>
-
+<a class="admin-back" href="{{ route('marketplace-listings.index') }}">← Marketplace listings</a><div class="admin-heading"><div><p class="admin-eyebrow">Marketplace</p><h1>{{ $marketplaceListing->name }}</h1><div class="flex gap-3 mt-3 items-center"><x-admin-status :value="$marketplaceListing->status" /><x-admin-identifier :value="$marketplaceListing->id" /></div></div><a class="admin-button" href="{{ route('marketplace-listings.edit',$marketplaceListing) }}">Edit listing</a></div>
+@if($marketplaceListing->photoUrls())<div class="flex gap-3 overflow-x-auto mb-6">@foreach($marketplaceListing->photoUrls() as $photo)<img src="{{ $photo }}" alt="{{ $marketplaceListing->name }} photo {{ $loop->iteration }}" class="h-48 w-48 object-cover rounded-2xl bg-slate-100" loading="lazy" referrerpolicy="no-referrer">@endforeach</div>@endif
+<section class="admin-panel"><dl class="admin-detail-grid">@foreach(['seller'=>'Seller','price'=>'Price','condition'=>'Condition','category'=>'Category','deal_method'=>'Handover','fulfillment_method'=>'Delivery handled by','pickup_name'=>'Item location','pickup_lat'=>'Latitude','pickup_lng'=>'Longitude','description'=>'Description','meetup_info'=>'Meetup details','created_at'=>'Listed at'] as $field=>$label)<div><dt>{{ $label }}</dt><dd>@if($field==='seller')<a href="{{ route('users.show',$marketplaceListing->seller_id) }}">{{ $marketplaceListing->user?->name ?? 'Former account' }}</a>@elseif($field==='price')RM {{ number_format($marketplaceListing->price,2) }}@elseif(in_array($field,['condition','category','deal_method','fulfillment_method'],true)){{ \App\AdminRecords::label($marketplaceListing->$field) }}@else{{ $marketplaceListing->$field ?? 'Not recorded' }}@endif</dd></div>@endforeach</dl></section>
+<section class="admin-panel"><h2>Order history</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Buyer</th><th>Amount</th><th>Order</th><th>Payment</th><th></th></tr></thead><tbody>@forelse($orders as $order)<tr><td>{{ $order->buyer?->name ?? 'Former account' }}</td><td>RM {{ number_format($order->amount,2) }}</td><td><x-admin-status :value="$order->status" /></td><td><x-admin-status :value="$order->payment_status" /></td><td><a class="admin-row-link" href="{{ route('marketplace-orders.show',$order) }}">View order ↗</a></td></tr>@empty<tr><td colspan="5">No orders for this listing.</td></tr>@endforelse</tbody></table></div>{{ $orders->links() }}</section>
+<section class="admin-panel"><h2>Delete unused listing</h2><p class="admin-description mb-4">Listings with any order history are preserved. Mark them as sold instead.</p><form method="POST" action="{{ route('marketplace-listings.destroy',$marketplaceListing) }}" data-confirm="Permanently delete this unused listing? This cannot be undone.">@csrf @method('DELETE')<button class="admin-button danger" @disabled($orders->total()>0)>Delete listing</button></form></section>
 @endsection
