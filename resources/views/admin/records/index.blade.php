@@ -23,7 +23,7 @@
             <td>
                 @if(in_array($field, ['status','payment_status'], true))<x-admin-status :value="$value" />
                 @elseif($field === 'resolved')<x-admin-status :value="$value ? 'resolved' : 'open_sos'" />
-                @elseif(in_array($field, ['fare','price','amount','price_per_seat'], true))<span class="admin-money">RM {{ number_format((float)$value,2) }}</span>
+                @elseif(in_array($field, ['fare','price','amount','price_per_seat','shipping_charge','order_total'], true))<span class="admin-money">RM {{ number_format((float)$value,2) }}</span>
                 @elseif(in_array($field, ['created_at','departure_at'], true)){{ $value ? \Carbon\Carbon::parse($value)->timezone(config('admin.timezone'))->format('d M Y, H:i') : 'Not recorded' }}
                 @else{{ $value ?? 'Not recorded' }}@endif
                 @if($loop->first)<div class="admin-reference"><x-admin-identifier :value="$record->id" /></div>@endif

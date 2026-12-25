@@ -32,7 +32,7 @@ class MarketplaceListingController extends Controller
     public function show(MarketplaceListing $marketplaceListing): View
     {
         $marketplaceListing->load('user');
-        $orders = $marketplaceListing->orders()->with(['buyer', 'seller'])->latest('created_at')->paginate(10);
+        $orders = $marketplaceListing->orders()->with(['buyer', 'seller', 'delivery'])->latest('created_at')->paginate(10);
 
         return view('admin.marketplace-listings.show', compact('marketplaceListing', 'orders'));
     }
@@ -140,7 +140,7 @@ class MarketplaceListingController extends Controller
             'pickup_name' => [$legacy ? 'nullable' : 'required', 'string', 'max:255'],
             'pickup_lat' => [$legacy ? 'nullable' : 'required', 'numeric', 'between:-90,90'],
             'pickup_lng' => [$legacy ? 'nullable' : 'required', 'numeric', 'between:-180,180'],
-            'fulfillment_method' => ['required_if:deal_method,delivery', 'nullable', Rule::in(['khidma', 'seller'])],
+            'fulfillment_method' => ['nullable', Rule::in(['khidma', 'seller'])],
             'location' => ['nullable', 'string', 'max:255'], 'meetup_info' => ['nullable', 'string', 'max:2000'],
             'image_url' => ['nullable', 'url:http,https', 'max:2048'], 'image_urls' => ['nullable', 'array', 'max:5'],
             'image_urls.*' => ['required', 'url:https', 'starts_with:https://', 'max:2048'],
@@ -157,7 +157,7 @@ class MarketplaceListingController extends Controller
                 }
             }
         } else {
-            $data['fulfillment_method'] = $data['deal_method'] === 'delivery' ? $data['fulfillment_method'] : null;
+            $data['fulfillment_method'] = $data['deal_method'] === 'delivery' ? ($data['fulfillment_method'] ?? $listing?->fulfillment_method) : null;
             $data['location'] = $data['pickup_name'];
             $data['cod_fee'] = null;
             $data['radar_location_public'] = $request->boolean('radar_location_public');
@@ -166,8 +166,8 @@ class MarketplaceListingController extends Controller
             $photos = $data['image_urls'] ?? [];
             $data['image_url'] = $photos[0] ?? ($data['image_url'] ?? null);
             $data['image_urls'] = DB::getDriverName() === 'pgsql'
-                ? '{'.implode(',', array_map(fn ($url) => '"'.str_replace(['\\', '"'],['\\\\', '\\"'],$url).'"', $photos)).'}'
-                : json_encode($photos,JSON_THROW_ON_ERROR);
+                ? '{'.implode(',', array_map(fn ($url) => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $url).'"', $photos)).'}'
+                : json_encode($photos, JSON_THROW_ON_ERROR);
         }
 
         return $data;

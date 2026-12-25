@@ -57,6 +57,10 @@ class MarketplaceManagementTest extends TestCase
             $t->uuid('buyer_id')->nullable();
             $t->uuid('seller_id')->nullable();
             $t->decimal('amount')->nullable();
+            $t->decimal('shipping_fee')->nullable();
+            $t->uuid('delivery_request_id')->nullable();
+            $t->string('deal_method')->nullable();
+            $t->string('fulfillment_method')->nullable();
             $t->string('status')->nullable();
             $t->string('payment_status')->default('unpaid');
             $t->timestamp('created_at')->nullable();
@@ -81,6 +85,32 @@ class MarketplaceManagementTest extends TestCase
         $row = DB::table('marketplace_listings')->sole();
         $this->assertTrue(Str::isUuid($row->id));
         $this->assertSame('QA listing', $row->name);
+    }
+
+    public function test_delivery_listing_defers_runner_choice_until_after_payment(): void
+    {
+        $this->post('/marketplace-listings', $this->listing('delivery'))
+            ->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->assertDatabaseHas('marketplace_listings', ['deal_method' => 'delivery', 'fulfillment_method' => null]);
+        $this->get('/marketplace-listings/create')->assertOk()
+            ->assertSee('After payment, the seller chooses KHIDMA delivery')
+            ->assertDontSee('Who handles delivery?');
+    }
+
+    public function test_admin_order_displays_item_delivery_and_total_separately(): void
+    {
+        DB::table('marketplace_listings')->insert(['id' => self::LISTING, 'created_at' => now()] + $this->listing('delivery'));
+        DB::table('marketplace_orders')->insert([
+            'id' => 'paid-order', 'listing_id' => self::LISTING, 'buyer_id' => self::SELLER,
+            'seller_id' => self::SELLER, 'amount' => 25, 'shipping_fee' => 3,
+            'deal_method' => 'delivery', 'payment_status' => 'paid', 'status' => 'pending', 'created_at' => now(),
+        ]);
+
+        $this->get('/marketplace-orders/paid-order')->assertOk()
+            ->assertSee('Item price')->assertSee('Delivery fee')->assertSee('Total paid')
+            ->assertSee('RM 25.00')->assertSee('RM 3.00')->assertSee('RM 28.00')
+            ->assertSee('Waiting for seller');
     }
 
     public function test_admin_can_preserve_cod_when_editing_mobile_listing(): void
@@ -116,7 +146,7 @@ class MarketplaceManagementTest extends TestCase
         DB::table('marketplace_orders')->insert([
             'id' => 'qa-order', 'listing_id' => self::LISTING,
             'buyer_id' => $buyer, 'seller_id' => self::SELLER,
-            'amount' => 25, 'status' => 'pending', 'created_at' => now(),
+            'amount' => 25, 'deal_method' => 'meetup', 'status' => 'pending', 'created_at' => now(),
         ]);
 
         $this->get('/marketplace-orders')->assertOk()
@@ -124,13 +154,13 @@ class MarketplaceManagementTest extends TestCase
             ->assertSee('QA Seller')->assertSee('RM 25.00');
     }
 
-    public function test_new_listing_requires_condition_geocoded_location_and_delivery_choice(): void
+    public function test_new_listing_requires_condition_and_geocoded_location(): void
     {
         $payload = $this->listing('delivery');
         unset($payload['condition'],$payload['pickup_lat']);
 
         $this->postJson('/marketplace-listings', $payload)->assertUnprocessable()
-            ->assertJsonValidationErrors(['condition', 'pickup_lat', 'fulfillment_method']);
+            ->assertJsonValidationErrors(['condition', 'pickup_lat']);
         $this->assertDatabaseCount('marketplace_listings', 0);
     }
 
@@ -143,7 +173,7 @@ class MarketplaceManagementTest extends TestCase
         $listing = MarketplaceListing::sole();
         $this->assertSame(['https://example.invalid/first.jpg', 'https://example.invalid/second.jpg'], $listing->photoUrls());
         $this->assertDatabaseHas('marketplace_listings', ['condition' => 'like_new', 'deal_method' => 'delivery', 'fulfillment_method' => 'seller', 'pickup_name' => 'Campus library', 'image_url' => 'https://example.invalid/first.jpg']);
-        $this->get('/marketplace-listings/'.$listing->id.'/edit')->assertOk()->assertSee('https://example.invalid/second.jpg')->assertSee('Seller arranges delivery');
+        $this->get('/marketplace-listings/'.$listing->id.'/edit')->assertOk()->assertSee('https://example.invalid/second.jpg')->assertSee('After payment, the seller chooses KHIDMA delivery');
     }
 
     public function test_invalid_form_preserves_photo_draft_without_rendering_an_array_error(): void

@@ -19,7 +19,7 @@
 @php
     $value = \App\AdminRecords::cell($record, $field);
 @endphp
-<section class="admin-panel compact"><p class="admin-eyebrow">{{ $label }}</p><p class="admin-value">@if(in_array($field,['status','payment_status'],true))<x-admin-status :value="$value" />@elseif(in_array($field,['fare','price','amount','price_per_seat'],true))RM {{ number_format((float)$value,2) }}@elseif(in_array($field,['created_at','departure_at'],true) && $value){{ \Carbon\Carbon::parse($value)->timezone(config('admin.timezone'))->format('d M Y, H:i') }} MYT @elseif($field === 'resolved'){{ $value ? 'Resolved' : 'Open' }}@else{{ $value ?? 'Not recorded' }}@endif</p></section>
+<section class="admin-panel compact"><p class="admin-eyebrow">{{ $label }}</p><p class="admin-value">@if(in_array($field,['status','payment_status'],true))<x-admin-status :value="$value" />@elseif(in_array($field,['fare','price','amount','price_per_seat','shipping_charge','order_total'],true))RM {{ number_format((float)$value,2) }}@elseif(in_array($field,['created_at','departure_at'],true) && $value){{ \Carbon\Carbon::parse($value)->timezone(config('admin.timezone'))->format('d M Y, H:i') }} MYT @elseif($field === 'resolved'){{ $value ? 'Resolved' : 'Open' }}@else{{ $value ?? 'Not recorded' }}@endif</p></section>
 @endforeach</div>
 @if($module === 'carpool-rides')
 <section class="admin-panel"><h2>Passengers</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Booking</th><th>Passenger</th><th>Seats</th><th>Booking status</th><th>Journey status</th><th>Payment</th></tr></thead><tbody>
